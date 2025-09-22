@@ -7,8 +7,12 @@ import org.springframework.stereotype.Component;
 public class ActiveMqSenderRouter extends RouteBuilder {
     @Override
     public void configure() throws Exception {
-        from("timer:active-mq-timer?timer=10000")
-                .transform().constant(simple("My message for active MQ"))
+//        from("timer:active-mq-timer?timer=10000")
+//                .transform().constant(simple("My message for active MQ"))
+//                .log("${body}")
+//                .to("activemq:my-activemq-queue?jmsMessageType=Text");
+
+        from("file:files/json")
                 .log("${body}")
                 .to("activemq:my-activemq-queue?jmsMessageType=Text");
     }
