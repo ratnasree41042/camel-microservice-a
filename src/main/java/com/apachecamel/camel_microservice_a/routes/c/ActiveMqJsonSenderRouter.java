@@ -3,7 +3,7 @@ package com.apachecamel.camel_microservice_a.routes.c;
 import org.apache.camel.builder.RouteBuilder;
 import org.springframework.stereotype.Component;
 
-@Component
+//@Component
 public class ActiveMqJsonSenderRouter extends RouteBuilder {
     @Override
     public void configure() throws Exception {
@@ -12,8 +12,18 @@ public class ActiveMqJsonSenderRouter extends RouteBuilder {
 //                .log("${body}")
 //                .to("activemq:my-activemq-queue?jmsMessageType=Text");
 
-        from("file:files/json")
+        from("file:files/input")
                 .log("${body}")
-                .to("activemq:my-activemq-queue?jmsMessageType=Text");
+                .routeId("Files-Input-Route")
+                .choice()
+                    .when(simple("${file:ext} == 'xml'"))
+                        .log("XML FILE")
+                    .when(simple("${body} contains 'USD'"))
+                        .log("USD")
+                    .otherwise()
+                        .log("OTHERWISE")
+                .end()
+                .log("${messageHistory}")
+                .to("file:files/output");
     }
 }
